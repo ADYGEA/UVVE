@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UVVE V3</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#0b0f14; --fg:#fff; --card:#121a22; --muted:#9fb2c7; --brand:#26a3ff; }
+    *{box-sizing:border-box}
+    body{font-family:'Inter','Montserrat',system-ui,Arial,sans-serif;background:var(--bg);color:var(--fg);margin:0}
+    #bg{position:fixed;inset:0;background:url('fashion-portrait-of-a-man-with-curly-hair-on-a-blu-2025-03-10-23-42-50-utc.jpeg') center/cover no-repeat;filter:brightness(.9);opacity:0;animation:bgIn 2.4s ease forwards;z-index:-1}
+    @keyframes bgIn{0%{opacity:0; transform:scale(1.05)}70%{opacity:.7; transform:scale(1.005)}100%{opacity:1; transform:scale(1)}}
+    .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .lefty{justify-content:flex-start;padding-left:6vw}
+    .heroTitle{font-size:3.6rem;letter-spacing:.35em;font-weight:900;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+    .heroSub{letter-spacing:.18em;opacity:.9;margin-top:8px}
+    .card{background:rgba(18,26,34,.85);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;max-width:840px;width:clamp(320px,60vw,860px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    label{font-size:.95rem;color:#cfe3fa}
+    input,select,button{font:inherit}
+    input,select{background:#0f1620;border:1px solid rgba(255,255,255,.12);color:#e6f1ff;border-radius:10px;padding:10px 12px;outline:none;flex:1;min-width:180px}
+    button.btn{padding:12px 18px;border:none;border-radius:12px;font-weight:600;letter-spacing:.2px;cursor:pointer}
+    .primary{background:linear-gradient(180deg,#3bb6ff,#1e8fe0);color:#fff;box-shadow:0 6px 18px rgba(38,163,255,.25)}
+    .secondary{background:#1b2632;color:#cfe3fa;border:1px solid rgba(255,255,255,.12)}
+    .muted{color:var(--muted)}
+    .fadeUp{opacity:0;transform:translateY(16px);animation:fadeUp .9s ease forwards}
+    .fadeUp.d2{animation-delay:.4s} .fadeUp.d3{animation-delay:.8s}
+    @keyframes fadeUp{to{opacity:1;transform:none}}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:#1a2430;color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:3000;text-align:center}
+    .hidden{display:none !important}
+    /* App area */
+    #app{padding:24px;max-width:1200px;margin:0 auto}
+    .uploader{border:1.5px dashed rgba(255,255,255,.25);border-radius:16px;padding:20px;text-align:center;background:rgba(12,18,26,.65)}
+    .uploader input[type=file]{display:none}
+    .uploader label{display:inline-block;padding:12px 18px;border-radius:10px;background:#1b2632;color:#dbe8f7;cursor:pointer;border:1px solid rgba(255,255,255,.1)}
+    .presets{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+    .preset{padding:10px 12px;border-radius:10px;background:#15202b;color:#cfe3fa;border:1px solid rgba(255,255,255,.1);cursor:pointer}
+    .preset.active{outline:2px solid var(--brand)}
+    .previewBox{margin-top:16px;display:flex;justify-content:center}
+    .previewBox canvas{max-width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+    .actions{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+    /* Progress overlay */
+    .progressWrap{position:relative;margin-top:18px}
+    .progressBar{height:12px;background:#0f1620;border:1px solid rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+    .progressFill{height:100%;width:0%;background:linear-gradient(90deg,#2bb8ff,#6cd3ff)}
+    .eta{text-align:center;margin-top:8px;color:#cfe3fa;font-size:.95rem}
+    /* Compare split view */
+    .compare{position:relative;margin-top:20px;display:grid;place-items:center;background:#0e141b;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+    .compare video{max-width:100%;width:100%;height:auto;display:block}
+    .enhancedTop{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+    .sliderWrap{position:absolute;inset:auto 0 12px 0;display:flex;justify-content:center}
+    input[type=range]{width:60%;accent-color:var(--brand)}
+    .controls{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+    .pill{padding:8px 12px;background:#13202e;color:#e9f3ff;border-radius:999px;border:1px solid rgba(255,255,255,.1)}
+    .right{text-align:right}
+    /* UVVE logo */
+    .uvveLogo{display:inline-flex;align-items:center;gap:10px;opacity:.95}
+    .uvveLogo svg{height:28px;width:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+    .logoRow{display:flex;justify-content:flex-end; margin-top:10px;}
+    /* Debug */
+    #debugPanel{position:fixed;top:8px;right:8px;background:#0f1620;border:1px solid rgba(255,255,255,.15);color:#cfe3fa;padding:8px 10px;border-radius:8px;font-size:.85rem;z-index:2000}
+  </style>
+</head>
+<body>
+  <div id="bg"></div>
+
+  <!-- Splash / Sign-in -->
+  <section id="splash" class="center lefty">
+    <div>
+      <div class="heroTitle fadeUp">UVVE V3 <span style="font-size:1.2rem;opacity:.8">Version 0.3</span></div>
+      <div class="heroSub fadeUp d2">ULTIMATE VISION</div>
+
+      <div class="card fadeUp d3" style="margin-top:14px">
+        <p id="uvveWhyText" class="muted" style="font-size:1.05rem;line-height:1.6">
+          <strong>Why UVVE?</strong> This isn’t just an enhancer – it’s your secret sauce for
+          <span style="color:#26a3ff">TikTok</span>, <span style="color:#26a3ff">Instagram</span>, and
+          <span style="color:#26a3ff">Facebook</span> videos. If you’re chasing cinematic vibes, UVVE makes your shots
+          look like they belong on the big screen. 🎬 Once you try it, you’ll never want to see your videos without
+          that UVVE magic again.
+        </p>
+      </div>
+
+      <div class="card fadeUp d3" id="gateCard" style="margin-top:10px">
+        <div class="row" style="margin-bottom:10px">
+          <label for="gateEmail">Email</label>
+          <input id="gateEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <label for="gateCountry">Country</label>
+          <input id="gateCountry" type="text" placeholder="Auto-detecting…" />
+          <small class="muted">We use your IP to lock the correct country.</small>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <label for="gateLanguage">Language</label>
+          <select id="gateLanguage">
+            <option value="en" selected>English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ar">العربية</option>
+            <option value="zh">中文</option>
+            <option value="ru">Русский</option>
+            <option value="hi">हिंदी</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+        <div class="row" style="justify-content:flex-end; gap:10px">
+          <button id="signUpBtn" class="btn primary" type="button">Sign Up</button>
+          <button id="logInBtn" class="btn secondary" type="button">Log In</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App -->
+  <main id="app" class="hidden">
+    <h2>One-Click Realism Enhancer (No Upscale)</h2>
+    <p class="muted">Free for signed-in users. Upload one video at a time. We keep resolution, frame rate, and audio exactly as your original.</p>
+
+    <div class="uploader">
+      <input id="fileInput" type="file" accept="video/*" />
+      <label for="fileInput">Choose a video</label>
+      <div id="fileInfo" class="muted" style="margin-top:8px"></div>
+
+      <div class="presets">
+        <button class="preset" data-style="natural" type="button">Natural</button>
+        <button class="preset" data-style="cinematic" type="button">Cinematic</button>
+        <button class="preset" data-style="vintage" type="button">Vintage</button>
+      </div>
+
+      <div class="previewBox">
+        <canvas id="framePreview" width="640" height="360"></canvas>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn" class="btn primary" disabled type="button">Start Enhancing</button>
+        <label class="pill"><input id="notifySound" type="checkbox" checked /> Notify when done (sound)</label>
+      </div>
+
+      <div id="progressArea" class="progressWrap hidden">
+        <div class="progressBar"><div class="progressFill" id="progressFill"></div></div>
+        <div class="eta" id="etaText">Preparing…</div>
+      </div>
+    </div>
+
+    <section id="resultArea" class="hidden">
+      <div class="compare" id="compareBox">
+        <video id="origVid" controls playsinline></video>
+        <video id="enhVid" class="enhancedTop" controls playsinline muted></video>
+        <div class="sliderWrap"><input id="splitSlider" type="range" min="0" max="100" value="50" /></div>
+      </div>
+      <div class="controls">
+        <div class="pill" id="metaInfo"></div>
+        <div class="right">
+          <button id="testEmailBtn" class="btn secondary hidden" type="button">Send Test Email</button>
+          <button id="dlBtn" class="btn primary hidden" type="button">Download .mp4</button>
+        </div>
+      </div>
+      <div class="logoRow">
+        <div class="uvveLogo" title="UVVE">
+          <svg viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3bb6ff"/><stop offset="1" stop-color="#1e8fe0"/></linearGradient></defs>
+            <g fill="url(#g)">
+              <path d="M8 6h8l10 22 10-22h8l-14 28h-8L8 6z"/>
+              <path d="M70 6h8v20c0 6-4 8-10 8h-4v-6h3c2 0 3-1 3-3V6z"/>
+              <path d="M98 6h8l10 22 10-22h8l-14 28h-8L98 6z"/>
+              <path d="M160 6h22v6h-14v5h13v6h-13v5h14v6h-22V6z"/>
+            </g>
+          </svg>
+          <span style="font-weight:700;letter-spacing:.15em;color:#cfe3fa">UVVE</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Saved</div>
+  <audio id="doneAudio" src="uvve_done.wav" preload="auto"></audio>
+
+  <!-- EmailJS (optional) -->
+  <script>
+    // Paste your EmailJS keys HERE (before first use).
+    // window.UVVE_EMAILJS_SERVICE = 'service_xxx';
+    // window.UVVE_EMAILJS_TEMPLATE = 'template_xxx';
+    // window.UVVE_EMAILJS_PUBLIC  = 'public_xxx';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+  <!-- FFmpeg WASM -->
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/ffmpeg.min.js"></script>
+
+  <script>
+  /* ---------- Safe storage with in-memory fallback ---------- */
+  const memStore = {store:{}};
+  const storage = {
+    get(key, d){ try{ const v=localStorage.getItem(key); return v===null?d:JSON.parse(v); }catch(_ ){ return memStore.store[key]??d; } },
+    set(key, obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(_ ){ memStore.store[key]=obj; } }
+  };
+
+  /* ------------------ i18n: Why UVVE text ------------------ */
+  const WHY_I18N={en:{title:"Why UVVE?",body:"This isn’t just an enhancer – it’s your secret sauce for <span style='color:#26a3ff'>TikTok</span>, <span style='color:#26a3ff'>Instagram</span>, and <span style='color:#26a3ff'>Facebook</span>. If you’re chasing cinematic vibes, UVVE makes your shots look like they belong on the big screen. 🎬 Once you try it, you’ll never want to see your videos without that UVVE magic again."}};
+  function applyWhy(lang){const el=document.getElementById('uvveWhyText'); if(!el) return; const L=WHY_I18N[lang]?lang:'en'; el.innerHTML=`<strong>${WHY_I18N[L].title}</strong> ${WHY_I18N[L].body}`; document.documentElement.dir=(L==='ar')?'rtl':'ltr';}
+
+  /* ------------------ Welcome email ------------------ */
+  const EMAIL_TPL={en:{subject:"Welcome to UVVE – Unleash Your Creativity",body:`Hi there,\n\nThank you for joining Ultimate Vision Video Enhancer (UVVE)! 🎬\nYou’re helping us grow and giving more creators the tools to bring their vision to life.\n\n✨ With UVVE, your TikTok, Instagram, Facebook, and cinematic projects will look more realistic than ever.\nOnce you try it, you’ll never want to see your videos without that UVVE magic again.\n\nStay creative,\nThe UVVE Team`}};
+  async function sendWelcomeEmail(email, lang){const L=EMAIL_TPL[lang]?lang:'en'; const {subject,body}=EMAIL_TPL[L]; try{ if(window.emailjs && window.UVVE_EMAILJS_SERVICE && window.UVVE_EMAILJS_TEMPLATE && window.UVVE_EMAILJS_PUBLIC){ emailjs.init(window.UVVE_EMAILJS_PUBLIC); await emailjs.send(window.UVVE_EMAILJS_SERVICE, window.UVVE_EMAILJS_TEMPLATE, {to_email:email, from_email:'ultimatevisionvideoenhancer@gmail.com', subject, message:body}); showToast('Welcome email sent ✓'); return; } }catch(e){ console.warn('EmailJS error', e); showToast('EmailJS failed (check keys)'); } const mailto=`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; try{ location.href=mailto; showToast('Open your mail app to send'); }catch(_ ){} }
+
+  /* ------------------ Splash: Sign Up / Log In ------------------ */
+  const btnSignUp=document.getElementById('signUpBtn');
+  const btnLogIn=document.getElementById('logInBtn');
+  const gateEmail=document.getElementById('gateEmail');
+  const gateCountry=document.getElementById('gateCountry');
+  const gateLanguage=document.getElementById('gateLanguage');
+  const splash=document.getElementById('splash'); const app=document.getElementById('app');
+
+  function enterApp(email, country, lang, welcome=false){ storage.set('uvve_user', {email,country,lang}); applyWhy(lang); if(welcome) sendWelcomeEmail(email,lang); splash.classList.add('hidden'); app.classList.remove('hidden'); document.body.classList.add('signed-in'); document.getElementById('testEmailBtn').classList.remove('hidden'); showToast(welcome?'Signed up ✓':'Logged in ✓'); }
+
+  btnSignUp.addEventListener('click', ()=>{ const email=(gateEmail.value||'').trim(); const country=(gateCountry.value||'').trim(); const lang=gateLanguage.value||'en'; if(!email) return alert('Please enter your email'); const users=storage.get('uvve_users', {}); users[email]={email,country,lang,createdAt:Date.now()}; storage.set('uvve_users', users); enterApp(email,country,lang,true); });
+  btnLogIn.addEventListener('click', ()=>{ const email=(gateEmail.value||'').trim(); if(!email) return alert('Enter your email to log in'); let country=gateCountry.value||''; let lang=gateLanguage.value||'en'; const users=storage.get('uvve_users', {}); if(users[email]){ country=users[email].country||country; lang=users[email].lang||lang; } enterApp(email,country,lang,false); });
+
+  // IP-based country (best-effort; works when hosted)
+  fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{ if(d && d.country_name){ gateCountry.value=d.country_name; gateCountry.readOnly=true; } }).catch(()=>{});
+
+  /* ------------------ Uploader + first frame preview ------------------ */
+  const fileInput=document.getElementById('fileInput'); const fileInfo=document.getElementById('fileInfo');
+  const previewCanvas=document.getElementById('framePreview'); const pctx=previewCanvas.getContext('2d');
+  let selectedFile=null, styleChoice='natural', videoMeta={duration:0,width:0,height:0,fps:0};
+
+  document.querySelectorAll('.preset').forEach(btn=>{ btn.addEventListener('click',()=>{ document.querySelectorAll('.preset').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); styleChoice=btn.dataset.style; drawPreview(); }); });
+  document.querySelector('.preset[data-style="natural"]').classList.add('active');
+
+  fileInput.addEventListener('change', async (e)=>{ const f=e.target.files?.[0]; if(!f) return; selectedFile=f; fileInfo.textContent=`Selected: ${f.name} (${(f.size/1e6).toFixed(2)} MB)`; await extractFirstFrame(f); document.getElementById('startBtn').disabled=false; });
+
+  async function extractFirstFrame(file){ const url=URL.createObjectURL(file); const v=document.createElement('video'); v.preload='metadata'; v.src=url; await v.play().catch(()=>{}); v.pause(); await new Promise(r=> v.onloadeddata = r); videoMeta.width=v.videoWidth; videoMeta.height=v.videoHeight; videoMeta.duration=v.duration||0; previewCanvas.width=v.videoWidth; previewCanvas.height=v.videoHeight; pctx.drawImage(v,0,0,v.videoWidth,v.videoHeight); drawPreview(); URL.revokeObjectURL(url); }
+
+  function drawPreview(){ if(!previewCanvas.width) return; const w=previewCanvas.width, h=previewCanvas.height; const imgData=pctx.getImageData(0,0,w,h); const data=imgData.data;
+    for(let i=0;i<data.length;i+=4){ data[i]=Math.min(255, data[i]*1.03+2); data[i+1]=Math.min(255, data[i+1]*1.03+2); data[i+2]=Math.min(255, data[i+2]*1.03+2); }
+    pctx.putImageData(imgData,0,0);
+    if(styleChoice==='cinematic') pctx.fillStyle='rgba(10,20,40,0.08)';
+    else if(styleChoice==='vintage') pctx.fillStyle='rgba(40,25,10,0.07)';
+    else pctx.fillStyle='rgba(0,0,0,0)';
+    pctx.fillRect(0,0,w,h);
+  }
+
+  /* ------------------ FFmpeg WASM processing ------------------ */
+  const { createFFmpeg, fetchFile } = FFmpeg;
+  let ff=null, processing=false;
+
+  function styleFilter(style){ if(style==='cinematic') return "unsharp=5:5:1.0:5:5:0.0,eq=contrast=1.06:saturation=1.06:gamma=1.02"; if(style==='vintage') return "unsharp=5:5:0.9:5:5:0.0,eq=contrast=1.03:saturation=0.96:gamma=1.01"; return "unsharp=5:5:0.8:5:5:0.0,eq=contrast=1.04:saturation=1.03:gamma=1.01"; }
+
+  const startBtn=document.getElementById('startBtn'); const progressArea=document.getElementById('progressArea'); const progressFill=document.getElementById('progressFill'); const etaText=document.getElementById('etaText'); const notifySound=document.getElementById('notifySound'); const doneAudio=document.getElementById('doneAudio');
+  const testEmailBtn=document.getElementById('testEmailBtn');
+
+  startBtn.addEventListener('click', async()=>{ if(processing||!selectedFile) return;
+    processing=true; progressArea.classList.remove('hidden'); etaText.textContent='Initializing…'; progressFill.style.width='0%';
+    const px = (videoMeta.width||1280)*(videoMeta.height||720);
+    const dur = Math.max(1, videoMeta.duration||60);
+    let estimateSec = Math.min(900, Math.max(20, (px/ (1280*720)) * (dur*0.6) + 8));
+    const startTs = Date.now();
+    const tick = setInterval(()=>{ const elapsed=(Date.now()-startTs)/1000; const left=Math.max(0, estimateSec - elapsed); etaText.textContent = `ETA: ${Math.ceil(left)}s`; }, 1000);
+
+    if(!ff){ ff=createFFmpeg({ log:false, corePath:'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/ffmpeg-core.js' }); await ff.load(); }
+    const inName='input_' + Date.now() + '.mp4';
+    ff.FS('writeFile', inName, await fetchFile(selectedFile));
+    const base = (selectedFile.name||'output').replace(/\.[^/.]+$/, '');
+    const outName = base + ' UVVE ENHANCER.mp4';
+    const vf = styleFilter(styleChoice) + ",scale=iw:ih";
+    const args = ['-i', inName, '-vf', vf, '-c:a', 'copy', '-c:v', 'libx264', '-preset', 'medium', '-pix_fmt', 'yuv420p', outName];
+    ff.setProgress(({ratio})=>{ if(!isNaN(ratio)) progressFill.style.width = (Math.max(0,Math.min(1,ratio))*100).toFixed(1)+'%'; });
+
+    try{ await ff.run(...args); }catch(err){ console.error(err); clearInterval(tick); etaText.textContent='Processing failed. Try a shorter clip.'; processing=false; return; }
+    clearInterval(tick); progressFill.style.width='100%'; etaText.textContent='Finalizing…';
+
+    const data = ff.FS('readFile', outName);
+    const blob = new Blob([data.buffer], {type:'video/mp4'});
+    const url = URL.createObjectURL(blob);
+
+    const origVid=document.getElementById('origVid');
+    const enhVid=document.getElementById('enhVid');
+    origVid.src = URL.createObjectURL(selectedFile);
+    enhVid.src = url;
+    document.getElementById('resultArea').classList.remove('hidden');
+
+    function sync(to, from){ if(Math.abs(to.currentTime - from.currentTime) > 0.08){ to.currentTime = from.currentTime; } if(to.paused !== from.paused){ from.paused ? to.pause() : to.play().catch(()=>{}); } }
+    origVid.addEventListener('timeupdate', ()=> sync(enhVid, origVid));
+    enhVid.addEventListener('timeupdate', ()=> sync(origVid, enhVid));
+
+    document.getElementById('splitSlider').addEventListener('input', (e)=>{ const v=e.target.value; document.querySelector('.enhancedTop').style.clipPath = `inset(0 ${100-v}% 0 0)`; });
+
+    document.getElementById('metaInfo').textContent = `${videoMeta.width}x${videoMeta.height} • ${(videoMeta.duration||0).toFixed(1)}s • style: ${styleChoice}`;
+    const dlBtn=document.getElementById('dlBtn'); dlBtn.classList.remove('hidden');
+    dlBtn.onclick = ()=>{ const a=document.createElement('a'); a.href=url; a.download=outName; document.body.appendChild(a); a.click(); a.remove(); showToast('Downloading…'); };
+
+    if(notifySound.checked){ try{ doneAudio.currentTime=0; await doneAudio.play(); }catch(_ ){} }
+    etaText.textContent='Done';
+    processing=false;
+  });
+
+  // Admin test email
+  testEmailBtn.addEventListener('click', async()=>{ const user=storage.get('uvve_user', null); if(!user||!user.email) return alert('No user email'); await sendWelcomeEmail(user.email, user.lang||'en'); });
+
+  /* ------------------ Debug panel ------------------ */
+  if(location.search.includes('debug=1')){ const box=document.createElement('div'); box.id='debugPanel'; box.innerHTML='Debug on'; document.body.appendChild(box);
+    window.addEventListener('error', (e)=>{ box.innerHTML='Error: '+(e.message||e.toString()); });
+    console.log('UVVE: debug mode');
+  }
+
+  /* ------------------ Toast ------------------ */
+  function showToast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.opacity='1'; el.style.transform='translateX(-50%) translateY(0)'; setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(-50%) translateY(8px)'; }, 1800); }
+  </script>
+</body>
+</html>
